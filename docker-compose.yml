@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: o2c_api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./o2c.db
+      - REDIS_URL=redis://redis:6379/0
+      - TAX_TYPE=intra_state
+    depends_on:
+      - redis
+
+  worker:
+    build: .
+    container_name: o2c_worker
+    command: celery -A app.tasks worker --loglevel=info
+    environment:
+      - DATABASE_URL=sqlite:///./o2c.db
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    container_name: o2c_redis
+    ports:
+      - "6379:6379"
